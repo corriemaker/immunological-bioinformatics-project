@@ -47,7 +47,11 @@ label                                  chain         pos region      tgt   WTran
 From the by-allele file, if you want to see which restrictions each one removed:
 
 ```bash
-awk -F'\t' 'NR==1 || $4=="cleared"' step6_by_allele.tsv | grep -E 'V12D|D87L|T90F|S7W'
+awk -F'\t' '
+NR == 1 || ($5 == "cleared" && $2 ~ /__(V12D|D87L|T90F|L47R)$/) {
+    print $2, $4, $5, $6, $7
+}
+' step6_pssm_by_allele.tsv | column -t
 ```
 
 **One caveat on the CDR ranges** — those are Kabat numbering hardcoded from the sequence, not from your structure. The authoritative list is the paratope in `02_`, which is still only a `.pse`. Once you export that to a residue list you can swap the hardcoded ranges for a join against the real file, which will also catch TNF-α contacts in the framework that Kabat ranges miss.
